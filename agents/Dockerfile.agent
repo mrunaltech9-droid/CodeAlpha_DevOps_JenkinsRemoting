@@ -1,0 +1,12 @@
+FROM jenkins/inbound-agent:latest-jdk21
+
+USER root
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends git python3 curl && \
+    rm -rf /var/lib/apt/lists/*
+
+# Ensure non-root jenkins user owns agent workspace
+RUN mkdir -p /home/jenkins/agent && chown -R jenkins:jenkins /home/jenkins/agent
+USER jenkins
+
+WORKDIR /home/jenkins/agent

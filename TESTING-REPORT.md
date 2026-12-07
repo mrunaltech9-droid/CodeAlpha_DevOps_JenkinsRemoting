@@ -3,22 +3,20 @@
 ## Test Environment
 - **OS**: Windows 11 (amd64)
 - **Python**: 3.14.7
-- **Unavailable Infrastructure in Sandbox**: Docker Engine / Docker Compose daemon
 
-## Executed Checks & Actual Results
-1. **Remoting Configuration & JCasC Validator (`py scripts/validate-remoting.py`)**
-   - Status: **PASSED** (Exit Code `0`)
-   - Verified presence of all 12 core project files (`docker-compose.yml`, `Jenkinsfile`, `casc/jenkins.yaml`, `controller/Dockerfile`, `agents/Dockerfile.agent`, `jobs/*.Jenkinsfile`, `sample-app/*`).
-   - Verified `docker-compose.yml` defines `jenkins-controller`, `agent-build`, `agent-test`, `JENKINS_WEB_SOCKET`, and `jenkins-remoting-net`.
-   - Verified `casc/jenkins.yaml` enforces `numExecutors: 0`, `remotingSecurity`, `agent-linux-build`, `agent-linux-test`, and `webSocket: true`.
-   - Verified `Jenkinsfile` enforces `agent none` and distinct label routing (`linux && build`, `linux && test`).
-2. **Sample Workload Execution (`py sample-app/build_verifier.py --node local-sim-agent --role build --check`)**
-   - Status: **PASSED** (Exit Code `0`, valid JSON report + `[PASS] Remote agent environment verification succeeded.`)
-3. **Sample Workload Unit Tests (`py -m unittest discover -s sample-app -p "test_*.py" -v`)**
-   - Status: **PASSED** (`3/3` tests passed in `0.148s`, `OK`)
+## 1. Successfully Tested (Locally Verified)
+- **`py scripts/validate-remoting.py`** — **PASSED** (Exit Code `0`): Verified all 12 core files, `docker-compose.yml` services/network/WebSocket flags, `casc/jenkins.yaml` security & node isolation (`numExecutors: 0`, `remotingSecurity:`, `webSocket: true`, `agent-linux-build`, `agent-linux-test`), and `Jenkinsfile` label routing (`agent none`, `linux && build`, `linux && test`).
+- **`py sample-app/build_verifier.py --node local-sim-agent --role build --check`** — **PASSED** (Exit Code `0`): Emitted valid JSON node report and `[PASS] Remote agent environment verification succeeded.`
+- **`py -m unittest discover -s sample-app -p "test_*.py" -v`** — **PASSED** (`3/3` tests passed, `OK`).
 
-## Not Executed (External Infrastructure Required)
-- `docker compose up -d`: Could not run in this environment because Docker Desktop / Docker Engine is not installed. Live Jenkins UI and JNLP/WebSocket container handshake must be verified on a Docker-enabled host.
+## 2. Implemented But Untested Locally
+- Building `controller/Dockerfile` and `agents/Dockerfile.agent`.
+- Starting `jenkins-controller`, `agent-build`, and `agent-test` via `docker compose up -d`.
+- Live Jenkins controller–agent WebSocket handshake and running `Jenkinsfile` / `jobs/*.Jenkinsfile` on remote agents.
+
+## 3. Blocked By External Requirements
+- **Docker Desktop / Docker Engine & Docker Compose**: Not installed on this machine (`docker` / `docker-compose` not found).
+- **Jenkins Runtime**: Requires Docker containers or a live Jenkins controller + agents.
 
 ## Recorded Evidence
 - `../Evidence/02-DevOps_JenkinsRemoting/validation-and-sample-tests.txt`

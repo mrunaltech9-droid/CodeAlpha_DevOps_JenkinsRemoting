@@ -46,6 +46,3 @@ jenkins:
               failIfWorkDirIsMissing: false
               internalDir: "remoting"
 
-security:
-  sSHD:
-    port: -1
